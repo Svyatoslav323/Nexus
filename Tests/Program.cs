@@ -365,7 +365,7 @@ esac
 
 await Test("update manifest accepts only the configured public release and newer versions", () =>
 {
-    const string repo = "Svyatoslav323/Nexus-Releases";
+    const string repo = "Svyatoslav323/Nexus";
     const string version = "2.0.5";
     const string asset = "NEXUS-Setup-2.0.5.exe";
     const string sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -383,7 +383,7 @@ await Test("update manifest accepts only the configured public release and newer
     Check(UpdateService.TryValidateManifest(json, repo, version, out update, out error) && update == null,
         "same version offered as update");
 
-    var wrongRepo = json.Replace(repo, "someone-else/Nexus-Releases", StringComparison.Ordinal);
+    var wrongRepo = json.Replace(repo, "someone-else/Nexus", StringComparison.Ordinal);
     Check(!UpdateService.TryValidateManifest(wrongRepo, repo, "2.0.4", out _, out _), "foreign repository accepted");
     var wrongHash = json.Replace(sha, "not-a-sha256", StringComparison.Ordinal);
     Check(!UpdateService.TryValidateManifest(wrongHash, repo, "2.0.4", out _, out _), "invalid SHA256 accepted");
@@ -392,7 +392,7 @@ await Test("update manifest accepts only the configured public release and newer
 
 await Test("update installer download checks signature and SHA256", async () =>
 {
-    const string repo = "Svyatoslav323/Nexus-Releases";
+    const string repo = "Svyatoslav323/Nexus";
     const string version = "9.8.7";
     const string asset = "NEXUS-Setup-9.8.7.exe";
     var bytes = new byte[] { 0x4D, 0x5A, 0x01, 0x02, 0x03, 0x04 };

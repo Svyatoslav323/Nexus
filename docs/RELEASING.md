@@ -2,11 +2,11 @@
 
 GitHub Actions збирає Windows-версію та запускає тести після push у `main` і `production`. Реліз публікується лише після push у `production` і тільки якщо обидві перевірки завершилися успішно.
 
-Версія релізної збірки має формат `2.0.<номер запуску workflow + 4>`. Зсув потрібен, щоб перший реліз у новому репозиторії був новіший за попередній `2.0.4`. Інсталятор збирається Inno Setup із `installer/nexus.iss`.
+Версія релізної збірки має формат `2.0.<номер запуску workflow + 4>`. Зсув зберігає послідовність версій після `2.0.10`. Інсталятор збирається Inno Setup із `installer/nexus.iss`.
 
-Workflow публікує інсталятор і `latest.json` у `Svyatoslav323/Nexus-Releases`. Гілка `main` цього публічного репозиторію містить лише `latest.json`; workflow створить її під час першого релізу. Вихідний код лишається в приватному `Nexus`.
+Вихідний код, інсталятор, `latest.json` і GitHub Releases містяться в публічному `Svyatoslav323/Nexus`. `latest.json` додається до кожного GitHub Release як asset. Оновлювач завантажує manifest та інсталятор напряму з GitHub без API.
 
-Для публікації додайте до секретів GitHub Actions приватного `Nexus` секрет `NEXUS_RELEASES_TOKEN`. Це fine-grained PAT, обмежений репозиторієм `Nexus-Releases`, з дозволом `Contents: Read and write`. Не додавайте PAT у файли репозиторію й не передавайте його в issue чи pull request.
+Для публікації workflow використовує вбудований `GITHUB_TOKEN` із дозволом `Contents: Read and write` лише для release job. PAT для другого репозиторію не потрібен.
 
 Перед релізом перевірте:
 

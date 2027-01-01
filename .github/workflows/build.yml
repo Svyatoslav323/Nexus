@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  RELEASE_REPO: Svyatoslav323/Nexus-Releases
+  RELEASE_REPO: Svyatoslav323/Nexus
 
 jobs:
   build:
@@ -27,7 +27,7 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          # The previous public release was 2.0.4. Keep the first release here newer.
+          # Keep the first single-repository release newer than the published 2.0.10.
           $version = "2.0.$([int]$env:GITHUB_RUN_NUMBER + 4)"
           "version=$version" >> $env:GITHUB_OUTPUT
 
@@ -75,8 +75,10 @@ jobs:
     if: github.ref == 'refs/heads/production'
     needs: [build, test]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
-      GH_TOKEN: ${{ secrets.NEXUS_RELEASES_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.build.outputs.version }}
     steps:
       - uses: actions/download-artifact@v4
@@ -108,24 +110,6 @@ jobs:
             --arg sha256 "$SHA256" \
             '{version:$version,releaseUrl:$releaseUrl,assetName:$assetName,downloadUrl:$downloadUrl,sha256:$sha256}' \
             > dist/latest.json
-
-          gh auth setup-git --hostname github.com
-          git clone "https://github.com/${RELEASE_REPO}.git" public-release
-          git -C public-release config user.name "github-actions[bot]"
-          git -C public-release config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          if git -C public-release show-ref --verify --quiet refs/remotes/origin/main; then
-            git -C public-release checkout -B main origin/main
-          else
-            git -C public-release checkout --orphan main
-          fi
-
-          cp dist/latest.json public-release/latest.json
-          git -C public-release add latest.json
-          if ! git -C public-release diff --cached --quiet; then
-            git -C public-release commit -m "Update latest release manifest"
-          fi
-          git -C public-release push --set-upstream origin main
 
           gh release create "$TAG" \
             "dist/$ASSET" \
