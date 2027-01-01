@@ -4,7 +4,7 @@
         Title="NEXUS — Git Workspace"
         Width="1480" Height="940" MinWidth="1080" MinHeight="680"
         WindowStartupLocation="CenterScreen"
-        Icon="Assets/NexusGitManager.ico"
+        Icon="/Assets/NexusGitManager.ico"
         SizeChanged="Adapt"
         Foreground="{DynamicResource TextPrimary}"
         Background="{DynamicResource WindowBg}"
@@ -49,7 +49,7 @@
                BorderBrush="{DynamicResource Accent}" BorderThickness="1" Margin="0,0,11,0"
                RenderTransformOrigin=".5,.5">
         <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
-        <Image x:Name="SidebarBrandMark" Source="Assets/NexusBrandMark.png" Stretch="Uniform" Margin="5"/>
+        <Image x:Name="SidebarBrandMark" Source="/Assets/NexusBrandMark.png" Stretch="Uniform" Margin="5"/>
        </Border>
        <StackPanel VerticalAlignment="Center">
         <TextBlock Text="NEXUS" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
@@ -116,7 +116,7 @@
                   HorizontalAlignment="Center">
        <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource AccentSoft}"
                BorderBrush="{DynamicResource Accent}" BorderThickness="1" Margin="0,0,0,22">
-        <Image Source="Assets/NexusBrandMark.png" Stretch="Uniform" Margin="4"/>
+        <Image Source="/Assets/NexusBrandMark.png" Stretch="Uniform" Margin="4"/>
        </Border>
        <Button Style="{StaticResource IconButton}" Click="OpenDay" ToolTip="Мій день" Margin="0,0,0,10">
         <Path Style="{StaticResource IconPath}" Data="{StaticResource IconCalendar}" Stroke="{DynamicResource Accent}"/>
@@ -481,7 +481,7 @@
    <ScrollViewer x:Name="Empty" Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto"
                  Background="{DynamicResource WindowBg}">
     <StackPanel MaxWidth="750" Margin="32,40,32,32">
-     <Image x:Name="EmptyLogo" Source="Assets/NexusBrandMark.png" Width="64" Height="64" HorizontalAlignment="Left"
+     <Image x:Name="EmptyLogo" Source="/Assets/NexusBrandMark.png" Width="64" Height="64" HorizontalAlignment="Left"
             Stretch="Uniform" RenderTransformOrigin=".5,.5" Margin="0,0,0,18">
       <Image.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Image.RenderTransform>
      </Image>
