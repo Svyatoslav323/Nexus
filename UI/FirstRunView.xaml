@@ -8,7 +8,7 @@
   <DockPanel Margin="4,0,4,18">
    <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentSoft}"
            BorderBrush="{DynamicResource Accent}" BorderThickness="1" Margin="0,0,14,0">
-    <Image Source="Assets/NexusBrandMark.png" Stretch="Uniform" Margin="5"/>
+    <Image Source="/Assets/NexusBrandMark.png" Stretch="Uniform" Margin="5"/>
    </Border>
    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
     <TextBlock Text="NEXUS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
