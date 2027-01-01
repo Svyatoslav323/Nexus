@@ -1,24 +1,35 @@
-name: windows-build
+name: build-and-release
 
 on:
   push:
+    branches: [main, production]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  VERSION: ${{ github.ref == 'refs/heads/production' && format('2.0.{0}', github.run_number) || '2.0.0' }}
+  RELEASE_REPO: Svyatoslav323/Nexus-Releases
 
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
+      - name: Set version
+        id: version
+        shell: pwsh
+        run: |
+          # The previous public release was 2.0.4. Keep the first release here newer.
+          $version = "2.0.$([int]$env:GITHUB_RUN_NUMBER + 4)"
+          "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Discord Application ID
         if: vars.DISCORD_APP_ID != ''
@@ -31,20 +42,15 @@ jobs:
           (Get-Content $f -Raw).Replace('BuiltInApplicationId = ""', "BuiltInApplicationId = `"$env:ID`"") | Set-Content $f -Encoding utf8
 
       - name: Publish NEXUS
-        run: dotnet publish Nexus.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UpdateRepository=${{ github.repository }} -p:Version=${{ env.VERSION }} -o out
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nexus-win-x64
-          path: out
-          if-no-files-found: error
+        shell: pwsh
+        run: dotnet publish Nexus.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UpdateRepository=${{ env.RELEASE_REPO }} -p:Version=${{ steps.version.outputs.version }} -o out
 
       - name: Build installer
         shell: pwsh
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc "/DAppVersion=$env:VERSION" installer\nexus.iss
+          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" installer\nexus.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - uses: actions/upload-artifact@v4
@@ -69,15 +75,62 @@ jobs:
     if: github.ref == 'refs/heads/production'
     needs: [build, test]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.NEXUS_RELEASES_TOKEN }}
+      VERSION: ${{ needs.build.outputs.version }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: nexus-setup
           path: dist
 
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${{ env.VERSION }}" dist/*.exe --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "NEXUS ${{ env.VERSION }}" --generate-notes
+      - name: Create manifest and publish release
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ASSET=$(find dist -maxdepth 1 -type f -name '*.exe' -printf '%f\n' | head -n 1)
+          if [ -z "$ASSET" ]; then
+            echo "Installer not found"
+            exit 1
+          fi
+
+          SHA256=$(sha256sum "dist/$ASSET" | cut -d ' ' -f 1)
+          TAG="v${VERSION}"
+          RELEASE_URL="https://github.com/${RELEASE_REPO}/releases/tag/${TAG}"
+          DOWNLOAD_URL="https://github.com/${RELEASE_REPO}/releases/download/${TAG}/${ASSET}"
+
+          jq -n \
+            --arg version "$VERSION" \
+            --arg releaseUrl "$RELEASE_URL" \
+            --arg assetName "$ASSET" \
+            --arg downloadUrl "$DOWNLOAD_URL" \
+            --arg sha256 "$SHA256" \
+            '{version:$version,releaseUrl:$releaseUrl,assetName:$assetName,downloadUrl:$downloadUrl,sha256:$sha256}' \
+            > dist/latest.json
+
+          gh auth setup-git --hostname github.com
+          git clone "https://github.com/${RELEASE_REPO}.git" public-release
+          git -C public-release config user.name "github-actions[bot]"
+          git -C public-release config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git -C public-release show-ref --verify --quiet refs/remotes/origin/main; then
+            git -C public-release checkout -B main origin/main
+          else
+            git -C public-release checkout --orphan main
+          fi
+
+          cp dist/latest.json public-release/latest.json
+          git -C public-release add latest.json
+          if ! git -C public-release diff --cached --quiet; then
+            git -C public-release commit -m "Update latest release manifest"
+          fi
+          git -C public-release push --set-upstream origin main
+
+          gh release create "$TAG" \
+            "dist/$ASSET" \
+            dist/latest.json \
+            --repo "$RELEASE_REPO" \
+            --target main \
+            --title "NEXUS $VERSION" \
+            --generate-notes
