@@ -107,7 +107,15 @@ public partial class MainWindow : Window
             Dialog.Confirm(this, "Не вдалося завантажити оновлення", download.Error, "Закрити");
             return;
         }
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(download.Path) { UseShellExecute = true });
+        var install = UpdateService.InstallAndRestart(download.Path);
+        if (!install.Ok)
+        {
+            Dialog.Confirm(this, "Не вдалося запустити оновлення", install.Error, "Закрити");
+            return;
+        }
+
+        // The detached updater waits for this process to exit before replacing files.
+        Application.Current.Shutdown();
     }
 
     void RestoreFilter()

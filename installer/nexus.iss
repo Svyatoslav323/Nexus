@@ -19,6 +19,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 AppMutex=NEXUS.Single
+CloseApplications=yes
 SetupIconFile=..\Assets\NexusGitManager.ico
 UninstallDisplayIcon={app}\Nexus.exe
 OutputDir=Output

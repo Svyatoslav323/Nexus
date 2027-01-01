@@ -1,13 +1,26 @@
 name: windows-build
-on: [push, workflow_dispatch]
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ github.ref == 'refs/heads/production' && format('2.0.{0}', github.run_number) || '2.0.0' }}
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
-        with: {dotnet-version: 10.0.x}
-      - name: Discord Application ID (repository variable DISCORD_APP_ID)
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Discord Application ID
         if: vars.DISCORD_APP_ID != ''
         shell: pwsh
         env:
@@ -16,23 +29,55 @@ jobs:
           if ($env:ID -notmatch '^\d{15,22}$') { throw "DISCORD_APP_ID must be digits only" }
           $f = "Services/DiscordPresence.cs"
           (Get-Content $f -Raw).Replace('BuiltInApplicationId = ""', "BuiltInApplicationId = `"$env:ID`"") | Set-Content $f -Encoding utf8
-      - run: dotnet publish Nexus.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UpdateRepository=${{ github.repository }} -o out
+
+      - name: Publish NEXUS
+        run: dotnet publish Nexus.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UpdateRepository=${{ github.repository }} -p:Version=${{ env.VERSION }} -o out
+
       - uses: actions/upload-artifact@v4
-        with: {name: nexus-win-x64, path: out}
+        with:
+          name: nexus-win-x64
+          path: out
+          if-no-files-found: error
+
       - name: Build installer
         shell: pwsh
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc installer\nexus.iss
+          & $iscc "/DAppVersion=$env:VERSION" installer\nexus.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - uses: actions/upload-artifact@v4
-        with: {name: nexus-setup, path: installer/Output/*.exe}
+        with:
+          name: nexus-setup
+          path: installer/Output/*.exe
+          if-no-files-found: error
 
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
-        with: {dotnet-version: 10.0.x}
-      - run: dotnet run --project Tests/Nexus.Tests.csproj -c Release
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run tests
+        run: dotnet run --project Tests/Nexus.Tests.csproj -c Release
+
+  release:
+    if: github.ref == 'refs/heads/production'
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexus-setup
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ env.VERSION }}" dist/*.exe --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "NEXUS ${{ env.VERSION }}" --generate-notes

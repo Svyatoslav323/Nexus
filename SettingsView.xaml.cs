@@ -162,7 +162,11 @@ public partial class SettingsView : UserControl
         UpdateStatus.Text = "Завантаження інсталятора…";
         var dl = await UpdateService.Download(u, default);
         if (!dl.Ok) { UpdateStatus.Text = dl.Error; return; }
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dl.Path) { UseShellExecute = true });
+        var install = UpdateService.InstallAndRestart(dl.Path);
+        if (!install.Ok) { UpdateStatus.Text = install.Error; return; }
+
+        UpdateStatus.Text = "NEXUS закриється, встановить оновлення та запуститься знову…";
+        Application.Current.Shutdown();
     }
 
     void SaveAppearanceCombo(object s, SelectionChangedEventArgs e)
