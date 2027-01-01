@@ -1,0 +1,32 @@
+<UserControl x:Class="Nexus.CreateRepositoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource WindowBg}">
+ <Grid Margin="26" MaxWidth="680" HorizontalAlignment="Center">
+  <StackPanel>
+   <TextBlock Text="GitHub репозиторій" FontSize="26" FontWeight="SemiBold"/>
+   <TextBlock Text="Створіть локальний репозиторій або підключіть наявну папку до GitHub." Foreground="{DynamicResource TextMuted}" Margin="0,5,0,18"/>
+   <RadioButton x:Name="CreateMode" Content="Створити нову папку й репозиторій" IsChecked="True" Checked="ModeChanged"/>
+   <RadioButton x:Name="ConnectMode" Content="Підключити наявну папку" Checked="ModeChanged" Margin="0,8,0,18"/>
+   <TextBlock Text="Акаунт GitHub" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,5"/>
+   <ComboBox x:Name="AccountCombo" Margin="0,0,0,12" SelectionChanged="AccountChanged"/>
+   <TextBlock Text="Власник (користувач або організація)" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,5"/>
+   <TextBox x:Name="OwnerBox" Margin="0,0,0,12"/>
+   <TextBlock Text="Назва репозиторію" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,5"/>
+   <TextBox x:Name="NameBox" Margin="0,0,0,12"/>
+   <TextBlock Text="Папка" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,5"/>
+   <DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="…" Click="PickFolder" Width="42"/><TextBox x:Name="FolderBox" Margin="0,0,8,0"/></DockPanel>
+   <TextBlock Text="Видимість" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,5"/>
+   <ComboBox x:Name="VisibilityCombo" SelectedIndex="1" Margin="0,0,0,16">
+    <ComboBoxItem Tag="public" Content="Публічний"/>
+    <ComboBoxItem Tag="private" Content="Приватний"/>
+   </ComboBox>
+   <StackPanel Orientation="Horizontal">
+    <Button x:Name="CreateBtn" Style="{StaticResource Primary}" Content="Створити й підключити" Click="Create"/>
+    <ProgressBar x:Name="CreateProgress" Style="{StaticResource Spinner}" IsIndeterminate="True" Visibility="Collapsed" Margin="16,0,0,0" VerticalAlignment="Center"/>
+   </StackPanel>
+   <Button x:Name="CancelBtn" Content="Скасувати" Click="Cancel" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+   <TextBlock x:Name="StatusText" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+  </StackPanel>
+ </Grid>
+</UserControl>

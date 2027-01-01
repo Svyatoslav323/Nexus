@@ -1,0 +1,148 @@
+<UserControl x:Class="Nexus.FirstRunView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource WindowBg}">
+ <Grid Margin="24">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+  <DockPanel Margin="4,0,4,18">
+   <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentSoft}"
+           BorderBrush="{DynamicResource Accent}" BorderThickness="1" Margin="0,0,14,0">
+    <Image Source="Assets/NexusBrandMark.png" Stretch="Uniform" Margin="5"/>
+   </Border>
+   <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+    <TextBlock Text="NEXUS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+    <TextBlock x:Name="StepTitle" Text="Ласкаво просимо" FontSize="26" FontWeight="SemiBold" Margin="0,3,0,0"/>
+   </StackPanel>
+   <StackPanel x:Name="StepDots" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+  </DockPanel>
+
+  <Border Grid.Row="1" Style="{StaticResource Panel}" Margin="0" Padding="28">
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid>
+     <StackPanel x:Name="Page0" VerticalAlignment="Center">
+      <TextBlock Text="Робочий простір для Git та GitHub" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12"/>
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" FontSize="14" LineHeight="22" Margin="0,0,0,22"
+                 Text="NEXUS об'єднує локальні репозиторії в єдиному приладі: стан проєктів, коміти, diff, гілки та інтеграція з GitHub CLI."/>
+      <Border CornerRadius="12" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource PanelBorder}"
+              BorderThickness="1" Padding="18">
+       <StackPanel>
+        <TextBlock Text="Що ми зараз налаштуємо" FontWeight="SemiBold" Margin="0,0,0,12"/>
+        <TextBlock Text="Перевіримо наявність Git та GitHub CLI" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8"/>
+        <TextBlock Text="Виконаємо вхід у GitHub через браузер" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8"/>
+        <TextBlock Text="Знайдемо локальні репозиторії" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8"/>
+        <TextBlock Text="Оберемо основний вигляд при запуску" Foreground="{DynamicResource TextMuted}"/>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+
+     <StackPanel x:Name="Page1" Visibility="Collapsed">
+      <TextBlock Text="Перевірка необхідних інструментів" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <TextBlock Text="Для роботи NEXUS потрібні встановлені Git та GitHub CLI."
+                 Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+      <Border CornerRadius="12" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource PanelBorder}"
+              BorderThickness="1" Padding="18" Margin="0,0,0,12">
+       <DockPanel>
+        <StackPanel x:Name="GitMissingBtns" DockPanel.Dock="Right" Orientation="Horizontal"
+                    Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0">
+         <Button Content="Вказати…" Click="BrowseGit" Margin="0,0,8,0"/>
+         <Button Content="Завантажити Git" Click="OpenGitDownload" Margin="0"/>
+        </StackPanel>
+        <StackPanel>
+         <TextBlock Text="Git CLI" FontWeight="SemiBold" FontSize="15"/>
+         <TextBlock x:Name="GitStatusText" Text="Перевірка…" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+      <Border CornerRadius="12" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource PanelBorder}"
+              BorderThickness="1" Padding="18" Margin="0,0,0,16">
+       <DockPanel>
+        <StackPanel x:Name="GhMissingBtns" DockPanel.Dock="Right" Orientation="Horizontal"
+                    Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0">
+         <Button Content="Вказати…" Click="BrowseGh" Margin="0,0,8,0"/>
+         <Button Content="Завантажити gh" Click="OpenGhDownload" Margin="0"/>
+        </StackPanel>
+        <StackPanel>
+         <TextBlock Text="GitHub CLI (gh)" FontWeight="SemiBold" FontSize="15"/>
+         <TextBlock x:Name="GhStatusText" Text="Перевірка…" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+      <Button x:Name="RecheckBtn" Content="Перевірити ще раз" Click="RecheckCli"/>
+     </StackPanel>
+
+     <StackPanel x:Name="Page2" Visibility="Collapsed">
+      <TextBlock Text="Вхід у GitHub" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,18"
+                 Text="Вхід виконується через офіційний GitHub CLI у браузері. Токени не зберігаються у файлах чи базі даних NEXUS."/>
+      <Border x:Name="AuthReadyCard" CornerRadius="12" Background="{DynamicResource Surface}"
+              BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Padding="18" Margin="0,0,0,14" Visibility="Collapsed">
+       <StackPanel>
+        <TextBlock Text="Активний акаунт GitHub" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+        <TextBlock x:Name="AuthAccountText" FontSize="16" Margin="0,6,0,0"/>
+       </StackPanel>
+      </Border>
+      <Border x:Name="AuthCodeCard" CornerRadius="12" Background="{DynamicResource Surface}"
+              BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Padding="20" Margin="0,0,0,14" Visibility="Collapsed">
+       <StackPanel>
+        <TextBlock Text="Код підтвердження для браузера" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Content="Копіювати код" Click="CopyAuthCode" Margin="12,0,0,0"/>
+         <Button DockPanel.Dock="Right" Content="Відкрити браузер" Click="OpenDeviceUrl" Margin="8,0,0,0"/>
+         <TextBlock x:Name="AuthCodeText" Text="—" FontFamily="Cascadia Mono, Consolas" FontSize="26"
+                    FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <ProgressBar x:Name="AuthProgress" IsIndeterminate="True" Margin="0,14,0,8" Visibility="Collapsed"/>
+        <TextBlock x:Name="AuthWaitText" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+       </StackPanel>
+      </Border>
+      <Border x:Name="AuthErrorCard" CornerRadius="12" Background="#211416" BorderBrush="{DynamicResource Danger}"
+              BorderThickness="1" Padding="16" Margin="0,0,0,14" Visibility="Collapsed">
+       <StackPanel>
+        <TextBlock Text="Не вдалося виконати вхід" FontWeight="SemiBold" Foreground="{DynamicResource Danger}" Margin="0,0,0,6"/>
+        <TextBlock x:Name="AuthErrorText" TextWrapping="Wrap"/>
+       </StackPanel>
+      </Border>
+      <WrapPanel>
+       <Button x:Name="LoginStartBtn" Style="{StaticResource Primary}" Content="Увійти через браузер" Click="StartAuth"/>
+       <Button x:Name="LoginCancelBtn" Content="Скасувати вхід" Click="CancelAuth" Visibility="Collapsed"/>
+       <Button x:Name="LoginRetryBtn" Content="Спробувати ще раз" Click="StartAuth" Visibility="Collapsed"/>
+      </WrapPanel>
+     </StackPanel>
+
+     <StackPanel x:Name="Page3" Visibility="Collapsed">
+      <TextBlock Text="Папка з проєктами" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <TextBlock Text="Оберіть папку, в якій зберігаються Git-репозиторії."
+                 Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+      <DockPanel Margin="0,0,0,14">
+       <Button DockPanel.Dock="Right" Content="Вибрати папку…" Click="PickFolder" Margin="10,0,0,0"/>
+       <TextBox x:Name="FolderPathBox" IsReadOnly="True" Text="Папку не вибрано" Margin="0"/>
+      </DockPanel>
+      <TextBlock x:Name="ScanStatusText" Text="Репозиторії ще не скановано." Foreground="{DynamicResource TextMuted}" Margin="0,0,0,10"/>
+      <ListBox x:Name="ScannedReposList" MaxHeight="220"/>
+     </StackPanel>
+
+     <StackPanel x:Name="Page4" Visibility="Collapsed">
+      <TextBlock Text="Основний вигляд при запуску" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <TextBlock Text="Ви завжди зможете перемикати вигляд та змінити налаштування пізніше."
+                 Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+      <RadioButton x:Name="ViewUniverse" GroupName="StartupView" Tag="menu" IsChecked="True" Margin="0,0,0,10">
+       <StackPanel><TextBlock Text="Головне меню" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Пошук і вибір репозиторію після запуску" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/></StackPanel>
+      </RadioButton>
+      <RadioButton x:Name="ViewDesktop" GroupName="StartupView" Tag="changes" Margin="0,0,0,10">
+       <StackPanel><TextBlock Text="Робочий стіл" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Зміни, історія комітів і перегляд diff" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/></StackPanel>
+      </RadioButton>
+     </StackPanel>
+    </Grid>
+   </ScrollViewer>
+  </Border>
+
+  <DockPanel Grid.Row="2" Margin="0,16,0,0">
+   <Button x:Name="BackBtn" DockPanel.Dock="Left" Content="Назад" Click="GoBack" Visibility="Collapsed" Margin="0"/>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+    <Button x:Name="SkipFolderBtn" Content="Пропустити" Click="GoNext" Visibility="Collapsed" Margin="0,0,8,0"/>
+    <Button x:Name="NextBtn" Style="{StaticResource Primary}" Content="Почати" Click="GoNext" MinWidth="150" Margin="0"/>
+   </StackPanel>
+  </DockPanel>
+ </Grid>
+</UserControl>

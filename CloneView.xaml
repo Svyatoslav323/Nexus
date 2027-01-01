@@ -1,0 +1,85 @@
+<UserControl x:Class="Nexus.CloneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource WindowBg}">
+ <Border CornerRadius="14" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource PanelBorder}"
+         BorderThickness="1" Margin="28,20" MaxWidth="900">
+  <Grid>
+   <Grid.RowDefinitions>
+    <RowDefinition Height="2"/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="Auto"/>
+   </Grid.RowDefinitions>
+
+   <Border Background="{DynamicResource Accent}" CornerRadius="14,14,0,0"/>
+
+   <DockPanel Grid.Row="1" Margin="22,18,22,14">
+    <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentSoft}"
+            BorderBrush="{DynamicResource Accent}" BorderThickness="1" Margin="0,0,14,0">
+     <Path Style="{StaticResource IconPath}" Data="{StaticResource IconGithub}" Stroke="{DynamicResource Accent}" Width="22" Height="22"/>
+    </Border>
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock Text="Клонувати репозиторій" FontSize="22" FontWeight="SemiBold"/>
+     <TextBlock Text="Оберіть репозиторій зі списку вашого акаунта GitHub"
+                Foreground="{DynamicResource TextMuted}" Margin="0,3,0,0"/>
+    </StackPanel>
+   </DockPanel>
+
+   <Grid Grid.Row="2" Margin="22,0,22,12">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <ComboBox x:Name="AccountCombo" SelectionChanged="AccountChanged" Margin="0,0,10,0"/>
+    <TextBox x:Name="FilterBox" Grid.Column="1" TextChanged="FilterChanged" Margin="0"
+             ToolTip="Фільтр за назвою"/>
+   </Grid>
+
+   <Border Grid.Row="3" CornerRadius="10" Background="{DynamicResource WindowBg}"
+           BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Margin="22,0,22,12" Padding="6">
+    <ListBox x:Name="RepoList" MaxHeight="10000">
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <DockPanel>
+        <Border DockPanel.Dock="Right" CornerRadius="6" Background="{DynamicResource AccentSoft}"
+                BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Padding="8,4" Margin="10,0,0,0">
+         <TextBlock Text="{Binding Visibility}" Foreground="{DynamicResource TextMuted}" FontSize="11"/>
+        </Border>
+        <StackPanel>
+         <TextBlock Text="{Binding NameWithOwner}" FontWeight="SemiBold"/>
+         <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextMuted}"
+                    FontSize="12" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+       </DockPanel>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+   </Border>
+
+   <DockPanel Grid.Row="4" Margin="22,0,22,14">
+    <Button DockPanel.Dock="Right" Click="PickDest" Margin="8,0,0,0">
+     <StackPanel Orientation="Horizontal">
+      <Path Style="{StaticResource IconPath}" Data="{StaticResource IconFolder}" Margin="0,0,8,0"/>
+      <TextBlock Text="Папка…"/>
+     </StackPanel>
+    </Button>
+    <TextBox x:Name="DestBox" IsReadOnly="True" Margin="0"/>
+   </DockPanel>
+
+   <Border Grid.Row="5" Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource PanelBorder}"
+           BorderThickness="0,1,0,0" Padding="22,12" CornerRadius="0,0,14,14">
+    <DockPanel>
+     <ProgressBar x:Name="CloneProgress" DockPanel.Dock="Left" Width="18" Height="18" IsIndeterminate="True"
+                  Visibility="Collapsed" Margin="0,0,8,0"/>
+     <TextBlock x:Name="StatusText" Foreground="{DynamicResource TextMuted}" FontFamily="Cascadia Mono, Consolas"
+                FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="Скасувати" Click="CancelClick" Margin="0,0,8,0"/>
+      <Button x:Name="CloneBtn" Style="{StaticResource Primary}" Content="Клонувати"
+              Click="StartClone" MinWidth="130" Margin="0"/>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+  </Grid>
+ </Border>
+</UserControl>

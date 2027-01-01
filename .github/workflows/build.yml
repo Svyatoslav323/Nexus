@@ -1,0 +1,38 @@
+name: windows-build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - name: Discord Application ID (repository variable DISCORD_APP_ID)
+        if: vars.DISCORD_APP_ID != ''
+        shell: pwsh
+        env:
+          ID: ${{ vars.DISCORD_APP_ID }}
+        run: |
+          if ($env:ID -notmatch '^\d{15,22}$') { throw "DISCORD_APP_ID must be digits only" }
+          $f = "Services/DiscordPresence.cs"
+          (Get-Content $f -Raw).Replace('BuiltInApplicationId = ""', "BuiltInApplicationId = `"$env:ID`"") | Set-Content $f -Encoding utf8
+      - run: dotnet publish Nexus.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UpdateRepository=${{ github.repository }} -o out
+      - uses: actions/upload-artifact@v4
+        with: {name: nexus-win-x64, path: out}
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc installer\nexus.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with: {name: nexus-setup, path: installer/Output/*.exe}
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 10.0.x}
+      - run: dotnet run --project Tests/Nexus.Tests.csproj -c Release
