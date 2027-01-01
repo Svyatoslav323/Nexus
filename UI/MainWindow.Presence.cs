@@ -13,7 +13,7 @@ public partial class MainWindow
     PresenceActivity? presenceOperation;
     DispatcherTimer? presenceTimer;
 
-    /// <summary>Participants of the active shared session, or null. The future Collaboration feature sets this.</summary>
+    /// <summary>Number of people in the active shared session, if available.</summary>
     public int? CollaborationParticipants { get; set; }
 
     void StartPresence()

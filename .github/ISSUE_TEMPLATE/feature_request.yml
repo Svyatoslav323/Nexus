@@ -1,0 +1,21 @@
+name: Запропонувати зміну
+description: Опишіть задачу, яку має розв’язати NEXUS
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Яка проблема або потреба?
+      description: Розкажіть про ситуацію, у якій це стане корисним.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Що пропонуєте?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Які варіанти вже пробували?

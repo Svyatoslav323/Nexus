@@ -1,0 +1,35 @@
+name: Повідомити про помилку
+description: Опишіть проблему, щоб її можна було відтворити
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Що сталося?
+      description: Опишіть очікувану й фактичну поведінку.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Як відтворити?
+      placeholder: Кроки від запуску до появи проблеми
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версія NEXUS
+      placeholder: Наприклад, 2.0.5
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows та версії Git / GitHub CLI
+      placeholder: Якщо стосується проблеми
+  - type: textarea
+    id: logs
+    attributes:
+      label: Додаткові відомості
+      description: Приберіть із логів токени, приватні URL та інші секрети.

@@ -11,7 +11,7 @@ namespace Nexus;
 
 public static class DiscordConfig
 {
-    /// <summary>Application ID from the Discord Developer Portal (see DISCORD.md). It is public, not a secret.</summary>
+    /// <summary>Application ID from the Discord Developer Portal. It is not a secret.</summary>
     const string BuiltInApplicationId = "1587753520805847042";
 
     public const string LargeImage = "nexus_logo";
@@ -22,10 +22,7 @@ public static class DiscordConfig
 
 public enum PresenceStatus { Off, NotConfigured, Waiting, Connected, Rejected }
 
-/// <summary>
-/// Discord Rich Presence over Discord's local IPC (RPC). Everything runs on a background task;
-/// no call here blocks the caller or throws because Discord is missing, closed or misbehaving.
-/// </summary>
+/// <summary>Keeps Discord Rich Presence in sync over the local IPC connection.</summary>
 public sealed class DiscordPresence
 {
     const int Handshake = 0, Frame = 1, Close = 2, Ping = 3, Pong = 4;
@@ -59,7 +56,7 @@ public sealed class DiscordPresence
 
     static TaskCompletionSource New() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    /// <summary>The whole desired state. Cheap and safe to call repeatedly with the same values.</summary>
+    /// <summary>Schedules a change to the activity shown in Discord.</summary>
     /// <param name="immediately">Skips the rate limit: used when the user has just restricted what is shared.</param>
     public void Update(bool on, PresenceCard? card, bool immediately = false)
     {

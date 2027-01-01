@@ -3,7 +3,7 @@ namespace Nexus;
 
 public enum PresenceActivity { Background, Home, Day, Clone, Settings, Changes, History, Files, Editing, Branches, RunPanel, Running, Info, Commit, Push, Pull, Fetch, Merge, Sync }
 
-/// <summary>What the user chose to share. The defaults share as little as possible.</summary>
+/// <summary>Rich Presence preferences.</summary>
 public sealed record PresenceOptions(bool Enabled = false, bool HideAll = false, bool HideRepository = true, bool HideBranch = true)
 {
     public static PresenceOptions Load(Db db) => new(
@@ -21,15 +21,15 @@ public sealed record PresenceOptions(bool Enabled = false, bool HideAll = false,
     }
 }
 
-/// <summary>What NEXUS is doing. There is deliberately no room for paths, file names, commit messages or accounts.</summary>
+/// <summary>Current activity. It contains only fields that can be shared with Discord.</summary>
 public sealed record PresenceContext(PresenceActivity Activity, string? Repository = null, string? Branch = null, int? Participants = null);
 
-/// <summary>Exactly what Discord will be shown.</summary>
+/// <summary>Activity text and image sent to Discord.</summary>
 public sealed record PresenceCard(string Details, string? State, string SmallImage);
 
 public static class PresenceBuilder
 {
-    /// <summary>Null means: publish nothing and clear what is there.</summary>
+    /// <summary>Returns null when activity is disabled.</summary>
     public static PresenceCard? Build(PresenceOptions options, PresenceContext context)
     {
         if (!options.Enabled || options.HideAll) return null;

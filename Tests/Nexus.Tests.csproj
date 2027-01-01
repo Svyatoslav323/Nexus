@@ -9,6 +9,6 @@
   <ItemGroup>
     <Compile Include="..\Services\*.cs" />
     <Compile Include="..\Data\*.cs" />
-    <Compile Include="..\Localization.cs" />
+    <Compile Include="..\UI\Localization.cs" />
   </ItemGroup>
 </Project>

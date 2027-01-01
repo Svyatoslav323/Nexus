@@ -77,7 +77,7 @@ public sealed class Workspace
 
     public string Save() => JsonSerializer.Serialize(this);
 
-    /// <summary>Never fails: a damaged or outdated state gives an empty workspace or drops the bad tabs.</summary>
+    /// <summary>Loads saved tabs and ignores entries that are no longer valid.</summary>
     public static Workspace Load(string json)
     {
         Workspace w;

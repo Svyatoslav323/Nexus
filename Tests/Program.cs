@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -146,11 +148,12 @@ await Test("status handles renames, spaces, quotes, brackets and Cyrillic", asyn
     var repo = await NewRepo("status");
     File.Move(Path.Combine(repo, "a.txt"), Path.Combine(repo, "нова назва.txt"));
     await G(repo, "add", "-A");
-    File.WriteAllText(Path.Combine(repo, "q\"uote [1].txt"), "x");
+    var untrackedName = OperatingSystem.IsWindows() ? "q-uote [1].txt" : "q\"uote [1].txt";
+    File.WriteAllText(Path.Combine(repo, untrackedName), "x");
     var s = await GitStatus.Read(repo);
     var renamed = s.Files.Single(f => f.OrigPath != null);
     Check(renamed.Path == "нова назва.txt" && renamed.OrigPath == "a.txt", "rename");
-    Check(s.Files.Any(f => f.Path == "q\"uote [1].txt" && f.IsUntracked), "quoted name");
+    Check(s.Files.Any(f => f.Path == untrackedName && f.IsUntracked), "untracked name");
 });
 
 await Test("discard backs up new folders and touches only the selected files", async () =>
@@ -200,6 +203,8 @@ await Test("git errors, missing programs, timeouts and cancellation are reported
 
 await Test("a plugin runs only after it is trusted, and a changed file loses trust", async () =>
 {
+    if (OperatingSystem.IsWindows())
+        throw new SkipException("PluginManager uses the Windows LocalAppData path, which this test cannot safely redirect.");
     var db = new Db(Dir("plugin-db"));
     var dir = PluginManager.PluginsDir;
     Directory.CreateDirectory(dir);
@@ -358,6 +363,68 @@ esac
 
 // ----- Discord Rich Presence -----
 
+await Test("update manifest accepts only the configured public release and newer versions", () =>
+{
+    const string repo = "Svyatoslav323/Nexus-Releases";
+    const string version = "2.0.5";
+    const string asset = "NEXUS-Setup-2.0.5.exe";
+    const string sha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    var json = JsonSerializer.Serialize(new
+    {
+        version,
+        releaseUrl = $"https://github.com/{repo}/releases/tag/v{version}",
+        assetName = asset,
+        downloadUrl = $"https://github.com/{repo}/releases/download/v{version}/{asset}",
+        sha256 = sha
+    });
+
+    Check(UpdateService.TryValidateManifest(json, repo, "2.0.4", out var update, out var error), error);
+    Check(update?.Version == version && update.Sha256 == sha, "new release not returned");
+    Check(UpdateService.TryValidateManifest(json, repo, version, out update, out error) && update == null,
+        "same version offered as update");
+
+    var wrongRepo = json.Replace(repo, "someone-else/Nexus-Releases", StringComparison.Ordinal);
+    Check(!UpdateService.TryValidateManifest(wrongRepo, repo, "2.0.4", out _, out _), "foreign repository accepted");
+    var wrongHash = json.Replace(sha, "not-a-sha256", StringComparison.Ordinal);
+    Check(!UpdateService.TryValidateManifest(wrongHash, repo, "2.0.4", out _, out _), "invalid SHA256 accepted");
+    return Task.CompletedTask;
+});
+
+await Test("update installer download checks signature and SHA256", async () =>
+{
+    const string repo = "Svyatoslav323/Nexus-Releases";
+    const string version = "9.8.7";
+    const string asset = "NEXUS-Setup-9.8.7.exe";
+    var bytes = new byte[] { 0x4D, 0x5A, 0x01, 0x02, 0x03, 0x04 };
+    var sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+    var path = Path.Combine(Dir("update-check"), asset);
+    await File.WriteAllBytesAsync(path, bytes);
+    var check = await UpdateService.VerifyInstallerFileAsync(path, sha, default);
+    Check(check.Ok, check.Error);
+    check = await UpdateService.VerifyInstallerFileAsync(path, new string('0', 64), default);
+    Check(!check.Ok && check.Error.Contains("SHA256"), "checksum mismatch accepted");
+
+    await File.WriteAllBytesAsync(path, new byte[] { 0x00, 0x01, 0x02 });
+    var invalid = await UpdateService.VerifyInstallerFileAsync(path, sha, default);
+    Check(!invalid.Ok, "non-PE file accepted");
+
+    var releaseUrl = $"https://github.com/{repo}/releases/tag/v{version}";
+    var assetUrl = $"https://github.com/{repo}/releases/download/v{version}/{asset}";
+    var info = new UpdateInfo(version, releaseUrl, asset, assetUrl, sha);
+    var handler = new StaticHttpHandler(bytes, "https://objects.githubusercontent.com/release/installer");
+    using var client = new HttpClient(handler);
+    var downloaded = await UpdateService.Download(info, client, repo, default);
+    Check(downloaded.Ok, downloaded.Error);
+    Check(!handler.HadAuthorization, "download sent an authorization header");
+    var downloadedCheck = await UpdateService.VerifyInstallerFileAsync(downloaded.Path, sha, default);
+    Check(downloadedCheck.Ok, downloadedCheck.Error);
+    File.Delete(downloaded.Path);
+
+    var mismatch = info with { Sha256 = new string('0', 64) };
+    downloaded = await UpdateService.Download(mismatch, client, repo, default);
+    Check(!downloaded.Ok && downloaded.Error.Contains("SHA256"), "download checksum mismatch accepted");
+});
+
 await Test("presence shares nothing until enabled and hides repository and branch by default", () =>
 {
     var db = new Db(Dir("presence-db"));
@@ -488,3 +555,18 @@ Console.WriteLine($"{passed} passed, {failed} failed, {skipped} skipped");
 return failed == 0 ? 0 : 1;
 
 sealed class SkipException(string reason) : Exception(reason);
+
+sealed class StaticHttpHandler(byte[] content, string finalUrl) : HttpMessageHandler
+{
+    public bool HadAuthorization { get; private set; }
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        HadAuthorization = request.Headers.Authorization != null;
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent(content),
+            RequestMessage = new HttpRequestMessage(request.Method, finalUrl)
+        });
+    }
+}

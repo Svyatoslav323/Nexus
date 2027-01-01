@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,13 +9,13 @@ using System.Windows.Input;
 using System.Windows.Media;
 namespace Nexus;
 
-/// <summary>Everything that decides what the single window shows: tabs, pages, bottom panel, status bar.</summary>
 public partial class MainWindow
 {
     Workspace workspace = new();
     readonly Dictionary<long, FilesView> fileViews = new();
     readonly Dictionary<long, RunView> runViews = new();
     CloneView? cloneView;
+    Window? cloneDialog;
     string? shownKey; // the tab whose content is currently on screen
     Point dragStart;
 
@@ -53,6 +53,13 @@ public partial class MainWindow
         DayPanel.Visibility = Vis(tab?.Kind == Workspace.Day);
         CloneHost.Visibility = Vis(tab?.Kind == Workspace.Clone);
         SettingsOverlay.Visibility = Vis(tab?.Kind == Workspace.Settings);
+
+        // A settings tab can be restored from disk before its view has been created.
+        if (tab?.Kind == Workspace.Settings && settingsView == null)
+        {
+            _ = OpenSettingsPageAsync();
+            return;
+        }
 
         DrawTabs();
         if (repo == null) SetWide(false);
@@ -219,6 +226,9 @@ public partial class MainWindow
         cloneView?.Cancel();
         cloneView = null;
         CloneHost.Content = null;
+        var dialog = cloneDialog;
+        cloneDialog = null;
+        if (dialog?.IsVisible == true) dialog.Close();
     }
 
     void StopAllRuns() { foreach (var run in runViews.Values) run.Stop(); }
@@ -279,21 +289,40 @@ public partial class MainWindow
         }
     }
 
-    // ----- pages -----
-
     void OpenDay(object s, RoutedEventArgs e) { workspace.Open(Workspace.Day); Present(); }
 
     void CloneFromGitHub(object s, RoutedEventArgs e)
     {
-        if (cloneView == null)
+        if (cloneDialog?.IsVisible == true) { cloneDialog.Activate(); return; }
+
+        cloneView = new CloneView(db);
+        cloneView.Cloned += OnCloned;
+        cloneView.CloseRequested += () => cloneDialog?.Close();
+        cloneDialog = new Window
         {
-            cloneView = new CloneView(db);
-            cloneView.Cloned += OnCloned;
-            cloneView.CloseRequested += () => CloseTab(Workspace.Clone);
-            CloneHost.Content = cloneView;
-        }
-        workspace.Open(Workspace.Clone);
-        Present();
+            Title = Localization.T("Клонувати з GitHub"),
+            Owner = this,
+            Content = cloneView,
+            Width = 960,
+            Height = 700,
+            MinWidth = 720,
+            MinHeight = 520,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = (System.Windows.Media.Brush)Application.Current.Resources["WindowBg"]
+        };
+        cloneDialog.Closing += (_, args) =>
+        {
+            if (cloneView is not { IsCloning: true }) return;
+            if (!Dialog.Confirm(this, Localization.T("Скасувати клонування?"),
+                    Localization.T("Незавершену папку буде видалено."), Localization.T("Скасувати клонування")))
+            {
+                args.Cancel = true;
+                return;
+            }
+            cloneView.Cancel();
+        };
+        Localization.Apply(cloneDialog);
+        cloneDialog.ShowDialog();
     }
 
     async void OnCloned(string path, string name, string login)
@@ -305,12 +334,9 @@ public partial class MainWindow
         NotifyWindows(Localization.T("Клонування завершено"),
             Localization.T("Репозиторій {win.ClonedName} клоновано.").Replace("{win.ClonedName}", name),
             System.Windows.Forms.ToolTipIcon.Info, "notify_long_ops");
-        var watching = workspace.ActiveKey == Workspace.Clone;
         DropClone();
-        workspace.Close(Workspace.Clone);
         await Reload();
-        // Do not pull the user away from another tab when a background clone finishes.
-        if (watching && added != null && repos.FirstOrDefault(r => r.Id == added.Id) is { } repo) Select(repo);
+        if (added != null && repos.FirstOrDefault(r => r.Id == added.Id) is { } repo) Select(repo);
     }
 
     async Task OpenSettingsPageAsync()
@@ -323,6 +349,9 @@ public partial class MainWindow
                 Localization.SetLanguage(db.GetSetting("language", "uk"));
                 Localization.Apply(this);
                 Localization.Apply(settingsView);
+                Draw();
+                DrawDay();
+                UpdateStatusBar();
                 DrawTabs();
                 UpdatePresence();
             };
@@ -367,8 +396,6 @@ public partial class MainWindow
 
     void CloseSettingsPage() => CloseTab(Workspace.Settings);
 
-    // ----- first run -----
-
     void ShowSetup()
     {
         var setup = new FirstRunView(db);
@@ -387,8 +414,6 @@ public partial class MainWindow
     }
 
     bool SettingUp => SetupOverlay.Visibility == Visibility.Visible;
-
-    // ----- bottom panel and status bar -----
 
     void SetPanel(bool open)
     {

@@ -25,7 +25,7 @@
     <RowDefinition Height="Auto"/>
    </Grid.RowDefinitions>
 
-   <!-- Tabs -->
+   <!-- Tab -->
    <Border Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="0,0,0,1">
     <DockPanel>
      <Button x:Name="HomeTab" DockPanel.Dock="Left" Style="{StaticResource TabChip}" Click="GoHome" ToolTip="Головна">

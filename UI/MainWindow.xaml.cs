@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -1437,8 +1437,6 @@ public partial class MainWindow : Window
                 ambientStoryboard.Children.Add(rotation);
             }
         }
-
-        // Soft ambient light fields add depth without competing with the workspace.
         for (var i = 0; i < 3; i++)
         {
             var glow = new Ellipse
@@ -1468,8 +1466,6 @@ public partial class MainWindow : Window
                 ambientStoryboard.Children.Add(dy);
             }
         }
-
-        // Tiny, low-contrast particles move slowly through the background.
         for (var i = 0; i < 18; i++)
         {
             var size = i % 5 == 0 ? 3.2 : 1.8;

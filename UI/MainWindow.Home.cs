@@ -16,7 +16,6 @@ public record PaletteItem(string Label, Func<Task> Run)
     public override string ToString() => Label;
 }
 
-/// <summary>Start page, global search and the title bar colour.</summary>
 public partial class MainWindow
 {
     void DrawHome()
@@ -67,8 +66,6 @@ public partial class MainWindow
         card.Click += (_, _) => Select(r);
         return card;
     }
-
-    // ----- global search -----
 
     CancellationTokenSource? searchCts;
     (long RepoId, bool IsCommit, string Value)? pendingJump;
@@ -146,8 +143,6 @@ public partial class MainWindow
         var (ok, text) = await Git.Read(r.Path, "show", jump.Value, "--stat", "--patch", "--no-ext-diff");
         if (selected?.Id == r.Id) RenderDiff(ok ? text : Localization.T("Не вдалося завантажити коміт."));
     }
-
-    // ----- title bar -----
 
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 

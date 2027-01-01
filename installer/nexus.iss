@@ -1,4 +1,4 @@
-﻿; NEXUS Git Manager installer (Inno Setup 6.3+). Build with build-installer.ps1 or the GitHub workflow.
+; Build the application into ..\out, then compile this script with Inno Setup 6.3 or newer.
 #ifndef AppVersion
   #define AppVersion "2.0.0"
 #endif
@@ -10,11 +10,11 @@
 AppId={{6B1E5C1A-9D0B-4F57-9C1E-3A2F7D8B4E21}
 AppName=NEXUS Git Manager
 AppVersion={#AppVersion}
-DefaultDirName={localappdata}\Programs\NEXUS
+DefaultDirName={autopf}\NEXUS
+PrivilegesRequired=admin
 DefaultGroupName=NEXUS
 DisableProgramGroupPage=yes
 ; Per-user install: NEXUS must not run elevated (Discord would not see it).
-PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -49,7 +49,7 @@ Name: "{group}\NEXUS"; Filename: "{app}\Nexus.exe"
 Name: "{userdesktop}\NEXUS"; Filename: "{app}\Nexus.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Nexus.exe"; Description: "{cm:LaunchProgram,NEXUS}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Nexus.exe"; Description: "{cm:LaunchProgram,NEXUS}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
 function HasTool(Exe, Folder: String): Boolean;

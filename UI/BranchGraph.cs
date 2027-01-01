@@ -14,8 +14,8 @@ namespace Nexus;
 public record BranchRef(string Name, bool IsRemote);
 
 /// <summary>
-/// A glowing tree: the main branch runs down the left side and the others grow out to the right.
-/// Click a node for its summary, click a pill to select a branch, double-click the pill to switch to it. The diff itself stays on the Changes tab.
+/// Shows commit history with branches laid out in separate lanes.
+/// A node opens its summary; double-click a branch label to switch to it.
 /// </summary>
 public sealed class BranchGraph : StackPanel
 {

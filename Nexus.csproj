@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -8,7 +8,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationIcon>Assets\NexusGitManager.ico</ApplicationIcon>
     <Version>2.0.0</Version>
-    <UpdateRepository Condition="'$(UpdateRepository)' == ''">Nexus-Desktop/Nexus</UpdateRepository>
+    <UpdateRepository Condition="'$(UpdateRepository)' == ''">Svyatoslav323/Nexus-Releases</UpdateRepository>
   </PropertyGroup>
   <ItemGroup><AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" /></ItemGroup>
   <ItemGroup><PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" /></ItemGroup>
@@ -17,9 +17,4 @@
   <ItemGroup><Resource Include="Assets\NexusGitManager.ico" /></ItemGroup>
   <ItemGroup><Resource Include="Assets\NexusBrandMark.png" /></ItemGroup>
   <ItemGroup><Compile Remove="Tests\**" /></ItemGroup>
-  <!-- Files that moved. Ignoring the old copies keeps the build working when a new version is unpacked over an old folder. -->
-  <ItemGroup>
-    <Compile Remove="Db.cs;Git.cs;PluginManager.cs;CloneWindow.xaml.cs;FirstRunWindow.xaml.cs" />
-    <Page Remove="CloneWindow.xaml;FirstRunWindow.xaml" />
-  </ItemGroup>
 </Project>
